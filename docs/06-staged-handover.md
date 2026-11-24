@@ -18,9 +18,12 @@ demotes one stage straight away.
 | Term | Meaning |
 |---|---|
 | Heating day | Heat demand on for ≥ 60 min that day, and not an away day |
-| Good day | A heating day with no comfort event, room between 0.5 °C below and 1.0 °C above set for ≥ 90 % of occupied minutes, and < 30 min more than 0.5 °C below set. Occupied minutes exclude boosts and hot-water draws |
-| Short day | A heating day with a comfort event, or ≥ 30 occupied minutes more than 0.5 °C below set |
-| Good-day counter | Stage 0: live heating days. Stage 1+: **consecutive** good heating days. A short day resets it; a non-heating day leaves it alone |
+| Short minute | An occupied minute more than 0.5 °C below set **while a hotter curve could have helped**: the curve set the flow below the panel ceiling, the boiler was delivering it (not 5 °C or more under while firing), and the warm-up had had its chance (the room already reached the band in this period, or it is over 60 minutes past the "warm by" time) |
+| Late minute | Any other occupied minute more than 0.5 °C below set: still warming up, or the flow already at its maximum (warm-up boost, comfort guard, saturated curve, eBUS down, or a boiler not reaching its target). Not the curve's fault, so never learned from |
+| Good day | A heating day with no comfort event, room between 0.5 °C below and 1.0 °C above set for ≥ 90 % of the occupied minutes the curve answered for (late minutes left out), and < 30 short minutes. Occupied minutes exclude boosts and hot-water draws |
+| Short day | A heating day with a comfort event, or ≥ 30 short minutes |
+| Late day | A heating day with no comfort event, < 30 short minutes and ≥ 30 late minutes. Nothing is learned and the good-day counter stays as it is; the nightly decision suggests more lead time (`heating_preheat_max`, or `heating_preheat_minutes` without optimum start) |
+| Good-day counter | Stage 0: live heating days. Stage 1+: **consecutive** good heating days. A short day resets it; a late or non-heating day leaves it alone |
 
 ## Learning (nightly)
 
@@ -37,14 +40,14 @@ demotes one stage straight away.
 Every decision and its reason goes to `input_text.heating_last_decision` and the
 logbook.
 
-**Known limitation:** a short day doesn't say *why* the room was cold. If the house is late
-warming up (warm-up too slow, optimum start at its `heating_preheat_max` limit, a
-temperature raised by hand), the minutes count as short and the curve goes up, though a
-hotter curve can't help a warm-up that already runs at 60 °C. Here, while the boiler was
-stuck at minimum modulation, Stage 1 raised slope 1.8 → 2.2 and offset 5 → 9 in a week, and
-every short spell began exactly at a "warm by" time ([results.md](results.md)). If the
-nightly decisions keep saying "short day", look at *when* the short minutes fall before
-trusting the raises, and reset the curve by hand if they came from a fault.
+**Why short and late are separate (since 24 Nov 2026).** Before, every cold minute counted
+against the curve. While the boiler was stuck at minimum modulation, warm-ups ran late every
+day, and Stage 1 raised slope 1.8 → 2.2 and offset 5 → 9 in a week, though a hotter curve
+couldn't help a warm-up already running at 60 °C. Every one of those spells began exactly at a
+"warm by" time ([results.md](results.md)). Replayed through the new rules, those days count as
+late and change nothing. The nightly summary shows both counts (`short N min, late N min`).
+If late days keep coming, give the warm-up more time, or look for a boiler that isn't
+delivering (the dashboard's "stuck at minimum" alert).
 
 ## Demotion
 

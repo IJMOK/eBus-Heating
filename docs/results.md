@@ -40,7 +40,10 @@ as good as panel control, with weather compensation kept.
 - The Stage 1 nightly review only ever raises the curve. It read the slow warm-ups as "curve too
   low" and raised the slope from 1.8 to 2.2 and the offset from 5 to 9 in a week, which saturated
   the curve at 60 °C. Every short spell started exactly at a "warm by" time, so these were
-  warm-up shortfalls, not a curve problem. The curve was reset to 1.8 / 5 after the fix.
+  warm-up shortfalls, not a curve problem. The curve was reset to 1.8 / 5 after the fix. Since
+  24 Nov the nightly review tells the two apart: cold minutes count against the curve only
+  when a hotter curve could have helped, and the rest count as "late" and aren't learned from
+  ([06-staged-handover.md](06-staged-handover.md#definitions)). Replayed, 23 Nov now gives no change.
 - The learned warm-up rates dropped too (the 5-10 °C band from 1.09 to 0.65 °C/h), so optimum
   start ran into its 2-hour limit. They recover by themselves as normal warm-ups come in.
 - Even at minimum modulation, the house held 20.5-21 °C at about 5 °C outside with about 45 °C
