@@ -20,7 +20,7 @@
 
 | Tab | Flow |
 |---|---|
-| `40 Heating - Control` | Every 60 s: schedule, weather curve + PI, stage clamp, relay, eBUS SetMode (off until enabled), plus ebusd read requests |
+| `40 Heating - Control` | Every 60 s: schedule, weather curve + PI, stage clamp, relay, eBUS SetMode (off until enabled), plus ebusd read requests and the boiler checks (pressure, status, faults, four alerts) |
 | `41 Heating - Comfort` | Comfort events (notify, mark the day, demote one stage) and the Comfort-mode button |
 | `42 Heating - Nightly` | 03:00 review: day stats, learning per stage, promotion check with approval. Starting-values button |
 | `43 Heating - Heartbeat` | Every 60 s while live: heartbeat to the Shelly failsafe (KVS over MQTT RPC), plus the heating season (`fs_season`). Mirrors the Shelly's failsafe mode into HA |

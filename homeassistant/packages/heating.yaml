@@ -237,6 +237,23 @@ input_number:
     step: 1
     unit_of_measurement: min
     mode: box
+  # Written by the Node-RED 'Boiler checks' node
+  heating_water_pressure:
+    name: Boiler water pressure
+    icon: mdi:gauge
+    min: 0
+    max: 4
+    step: 0.01
+    unit_of_measurement: bar
+    mode: box
+  heating_boiler_flow_target:
+    name: Boiler flow target (what the boiler has)
+    icon: mdi:thermometer-check
+    min: 0
+    max: 100
+    step: 0.5
+    unit_of_measurement: "°C"
+    mode: box
 
 input_datetime:
   heating_away_return:
@@ -279,6 +296,20 @@ input_text:
     max: 128
   heating_warmup:
     name: Heating warm-up rates
+    max: 255
+  # Written by the Node-RED 'Boiler checks' node
+  heating_boiler_status:
+    name: Boiler status code
+    icon: mdi:information-outline
+    max: 64
+  heating_boiler_faults:
+    name: Boiler fault codes
+    icon: mdi:alert-octagon-outline
+    max: 64
+  heating_boiler_alert:
+    name: Boiler alerts
+    icon: mdi:alert
+    min: 0
     max: 255
 
 input_button:

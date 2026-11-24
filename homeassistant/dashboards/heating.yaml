@@ -15,6 +15,8 @@ views:
           - type: markdown
             content: >-
               **{{ states('input_text.heating_status') }}**
+              {% set boiler = states('input_text.heating_boiler_alert') %}
+              {% if boiler not in ['', 'unknown', 'unavailable'] %}⚠️ **Boiler: {{ boiler }}**{% endif %}
 
 
               Stage **{{ states('input_select.heating_stage') }}** ·
@@ -105,6 +107,11 @@ views:
               - entity: input_number.heating_boiler_modulation
                 name: Modulation
           - type: history-graph
+            hours_to_show: 168
+            entities:
+              - entity: input_number.heating_water_pressure
+                name: Water pressure (7 days)
+          - type: history-graph
             hours_to_show: 24
             entities:
               - entity: input_boolean.heating_period
@@ -193,8 +200,16 @@ views:
             heading: Boiler health
           - type: entities
             entities:
-              - entity: sensor.ebusd_water_pressure
-                name: Pressure
+              - entity: input_text.heating_boiler_alert
+                name: Alerts
+              - entity: input_number.heating_water_pressure
+                name: Water pressure
+              - entity: input_text.heating_boiler_status
+                name: Status
+              - entity: input_text.heating_boiler_faults
+                name: Faults
+              - entity: input_number.heating_boiler_flow_target
+                name: Flow target the boiler has
               - entity: sensor.ebusd_heating_starts
                 name: Heating starts
               - entity: sensor.ebusd_heating_hours
