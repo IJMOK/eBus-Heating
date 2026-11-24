@@ -142,8 +142,10 @@ aren't heating data. The integral and the comfort-guard timer pause while
 ## Sending the flow temperature
 
 `bai SetMode` over MQTT (`ebusd/bai/SetMode/set`), re-sent every 4 minutes and
-on every change. It always carries the boiler's hot-water setting, with both
-hot-water disable bits off. See [03-ebusd-setup.md](03-ebusd-setup.md).
+on every change, as `auto;<flow>;<hot water>;-;-;0;0;0;-;0;0;0`. It always carries the
+boiler's hot-water setting, with both hot-water disable bits off, and `setmode1`/`setmode2`
+as `-`: with 0 there the boiler holds minimum modulation. The boiler only takes targets
+below its panel setting. See [03-ebusd-setup.md](03-ebusd-setup.md).
 Writes are off until the Stage 1 checkpoint, which verifies the payload on the
 real boiler ([`tools/setmode-check.py`](../tools/setmode-check.py)). If the
 re-sends stop, the boiler goes back to its panel setting by itself (about

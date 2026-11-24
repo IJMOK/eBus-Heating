@@ -28,10 +28,13 @@ the stock SetMode.
 **Fix (24 Nov 2026).** In `08.bai.csv`, `setmode1`/`setmode2` became `UCH` (now done by
 [`tools/pin-ebusd-config.py`](../tools/pin-ebusd-config.py)), and the flows send
 `auto;<flow>;50;-;-;0;0;0;-;0;0;0`. Straight after, the boiler followed the 60 °C target at
-23-27 % modulation, easing off as the return warmed.
+23-27 % modulation, easing off as the return warmed. **Confirmed on the first cold start
+(24 Nov 20:17):** 43 % modulation, flow 46.5 → 51 °C in 3 minutes towards the 60 °C target,
+as good as panel control, with weather compensation kept.
 
 **Knock-on effects worth knowing.**
-- The 28 Oct SetMode checkpoint already showed 17 % and was marked a pass.
+- The 28 Oct SetMode checkpoint already showed 17 % and was marked a pass. (For comparison,
+  the old tado controller had the boiler at 41 % and 60 °C flow when it was mapped in October.)
   [`tools/setmode-check.py`](../tools/setmode-check.py) now reports the modulation range and
   warns if it never moves.
 - The Stage 1 nightly review only ever raises the curve. It read the slow warm-ups as "curve too

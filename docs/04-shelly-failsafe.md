@@ -88,9 +88,10 @@ The script publishes its mode, retained, on `heating/failsafe/mode`.
   `local` mode works even before the clock is set.
 - **After boot**, the script waits one full stale period (15 min) for a heartbeat
   before taking over.
-- **HA only sends the heartbeat while it is in live control** and its control
-  loop has run in the last 3 minutes. In dry-run, or if Node-RED stalls, the
-  Shelly runs the heating itself. A wired relay is never left stuck.
+- **HA only sends the heartbeat while it is in live control**, its control
+  loop has run in the last 3 minutes, and Node-RED's connection to HA is up. In
+  dry-run, if Node-RED stalls, or if HA Core is down while Node-RED and MQTT carry on
+  (relay calls would fail), the Shelly runs the heating itself. A wired relay is never left stuck.
 - The mode is also kept in KVS `fs_mode`.
 - **Out of season** (`input_boolean.heating_season` off), HA writes KVS `fs_season` =
   `false` (on a change and hourly, live or not) and the script keeps the relay **off** in

@@ -40,7 +40,8 @@ count as a short day). Pass `--hwc` exactly as the panel shows it.
 `UCH`, flows sending `auto;<flow>;50;-;-;0;0;0;-;0;0;0`). On the boiler's panel control the
 evening before, warm-ups ran at 34-42 % modulation and reached 61 °C. On the fixed SetMode the
 boiler followed the 60 °C target at 23-27 %, easing off as the return warmed, where the stock
-SetMode had held it at 17 % with the flow stuck around 45-48 °C. The `setmode-check.py` summary
+SetMode had held it at 17 % with the flow stuck around 45-48 °C. First cold start on the fixed
+SetMode (20:17): 43 % modulation, flow rising 1.5 °C a minute towards 60 °C ✅. The `setmode-check.py` summary
 now reports the modulation range, so a run stuck at one value shows up as a warning.
 
 ## Bench results (relay not wired)

@@ -143,17 +143,23 @@ the definitions with `curl "http://<HA_HOST>:8889/data/bai?def&write"`.
 | Use | ebusd message (`bai`) | Notes |
 |---|---|---|
 | Actual flow | `FlowTemp` | `temp` and `sensor` fields |
-| Flow setpoint in use | `FlowTempDesired` | Shows the panel setting when nothing else is commanding it |
+| Flow setpoint in use | `FlowTempDesired` | Shows the panel setting when nothing else is commanding it, and the `SetMode` target once the boiler has taken it. Use this to check a write landed: `ExtFlowTempDesiredMin` (d.09) sounds right but stayed at 40 °C here whatever was sent |
 | Return | `ReturnTemp` | |
 | Burner | `Flame`, `ModulationDesired` | |
 | Heat demand on terminals 3-4 | `DCRoomthermostat` | `on` = contact closed. Handy to confirm the relay works |
-| Pressure | `WaterPressure` | |
+| Pressure | `WaterPressure` | bar (1.3-1.9 here). The HA discovery entity for pressure was dead after an HA restore here, so the flows read it themselves |
 | Hot water | `StorageTemp`, `StorageTempDesired`, `HwcImpellorSwitch` | ebusd uses the same names for every ecoTEC. On a **combi** "Storage" is the hot-water outlet sensor and setpoint, not a tank; `HwcImpellorSwitch` is the tap-flow sensor |
 | Counters | `HcStarts`, `HcHours`, `HwcStarts`, `PrEnergySumHc1` … | |
-| Faults | `Currenterror`, `Errorhistory` | |
+| Status code | `Statenumber` | The `S.xx` on the boiler display: 4 heating burner on, 8 anti-cycle wait, 24 hot water burner on, 30 room-stat contact open, 53/54 low water |
+| Faults | `Currenterror`, `Errorhistory` | `Faultlist`/`StatusList` exist only in some product files (see below) |
 
 The bus should show `"masters": 2` in `global` (boiler + ebusd) if there is no
 controller.
+
+**Which product file?** ebusd picks the boiler's definitions by the product ID from the
+scan (`Scan.08 Id`). `08.bai.csv` has one `!load` line per family of IDs. An ID that isn't listed
+falls through to the generic `bai.308523.inc`. That happened here (ID 0010021822): everything
+above works, but some messages in the model-specific files don't exist, so check before relying on one.
 
 ### The flow-setpoint write: `SetMode` (B5 10 00)
 

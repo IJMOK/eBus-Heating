@@ -18,7 +18,7 @@ demotes one stage straight away.
 | Term | Meaning |
 |---|---|
 | Heating day | Heat demand on for ≥ 60 min that day, and not an away day |
-| Good day | A heating day with no comfort event, room within ±0.5 °C of set for ≥ 90 % of occupied minutes, and < 30 min more than 0.5 °C below set. Occupied minutes exclude boosts and hot-water draws |
+| Good day | A heating day with no comfort event, room between 0.5 °C below and 1.0 °C above set for ≥ 90 % of occupied minutes, and < 30 min more than 0.5 °C below set. Occupied minutes exclude boosts and hot-water draws |
 | Short day | A heating day with a comfort event, or ≥ 30 occupied minutes more than 0.5 °C below set |
 | Good-day counter | Stage 0: live heating days. Stage 1+: **consecutive** good heating days. A short day resets it; a non-heating day leaves it alone |
 
@@ -36,6 +36,15 @@ demotes one stage straight away.
 
 Every decision and its reason goes to `input_text.heating_last_decision` and the
 logbook.
+
+**Known limitation:** a short day doesn't say *why* the room was cold. If the house is late
+warming up (warm-up too slow, optimum start at its `heating_preheat_max` limit, a
+temperature raised by hand), the minutes count as short and the curve goes up, though a
+hotter curve can't help a warm-up that already runs at 60 °C. Here, while the boiler was
+stuck at minimum modulation, Stage 1 raised slope 1.8 → 2.2 and offset 5 → 9 in a week, and
+every short spell began exactly at a "warm by" time ([results.md](results.md)). If the
+nightly decisions keep saying "short day", look at *when* the short minutes fall before
+trusting the raises, and reset the curve by hand if they came from a fault.
 
 ## Demotion
 
