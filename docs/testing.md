@@ -17,6 +17,7 @@ the date in the last column. Repeat after any firmware or flow change.
 | 9 | eBUS back | Plug the stick in | Notification "eBUS is back" (only if "eBUS lost" was sent; shorter drops go to the logbook as "eBUS blip"); values update | 2026-10-18 ✅ signal back 08:02:51, "eBUS is back" at 08:03:32 |
 | 10 | Wi-Fi down | Switch the Shelly's AP off at the router (or power the router off) | Mode `local` after 15 min, heating carries on | 2026-10-18 ✅ Shelly MAC-banned 17 min: no reboot, script kept running, mode `local`, reconnected in seconds. HA kept showing `ha` (mode change made offline was never published; fixed: the script re-publishes on MQTT reconnect) |
 | 11 | Comfort mode | Press the dashboard button | Timer 4 h; target 60; demand on until set + 1 °C; notification | 2026-10-18 ✅ after two fixes (dashboard tile used `toggle` on an input_button; Node-RED ignored the first-ever press from `unknown`): timer 4 h, set 19.5, demand ON, notification |
+| 12 | HA Core down, Node-RED and MQTT up | Stop HA Core only (`ha core stop`), leave the Node-RED and Mosquitto add-ons running | Control law shows "HA disconnected: paused" and the heartbeat "not sent: HA disconnected"; after 15 min mode `local`; no SetMode writes, so the boiler is back on its panel | Not run yet. Added 2026-11-24: before then the heartbeat kept going over MQTT while the relay calls (through HA) failed, so the Shelly would not have taken over |
 
 Restore everything after each test (battery back in, add-ons running, `heating_live` back on).
 
@@ -31,9 +32,16 @@ count as a short day). Pass `--hwc` exactly as the panel shows it.
 |---|---|---|
 | ebusd echo on `ebusd/bai/SetMode` | Sent values, all disable bits 0 | ✅ `auto`, 55, 50, disable bits 0 |
 | Boiler takes the target | `FlowTempDesired` = sent value | ✅ 60 → 55 within about 2 min, before the relay closed |
-| Burner fires at it | Flame on, target still the sent value | ✅ relay on 19:03, flame on, 17 % modulation |
+| Burner fires at it | Flame on, target still the sent value, **modulation climbs above the minimum** | ⚠️ relay on 19:03, flame on, 17 % modulation. Marked a pass at the time, but 17 % is this boiler's minimum: the stock `SetMode` sent 0 in setmode1/setmode2. Fixed 2026-11-24 (see below) |
 | Hot tap during the test | `HwcDemand` yes, normal hot water, back to heating after | ✅ flow up to about 64 °C during the draw (boiler's own hot-water control), heating resumed when the tap closed |
 | Stop sending | Boiler goes back to its own target by itself | ✅ back to 60 about 15 min after the last send (19:08 → 19:23), so no extra failsafe needed |
+
+**Recheck 2026-11-24, after the setmode1/setmode2 fix** (pinned `08.bai.csv` with both as
+`UCH`, flows sending `auto;<flow>;50;-;-;0;0;0;-;0;0;0`). On the boiler's panel control the
+evening before, warm-ups ran at 34-42 % modulation and reached 61 °C. On the fixed SetMode the
+boiler followed the 60 °C target at 23-27 %, easing off as the return warmed, where the stock
+SetMode had held it at 17 % with the flow stuck around 45-48 °C. The `setmode-check.py` summary
+now reports the modulation range, so a run stuck at one value shows up as a warning.
 
 ## Bench results (relay not wired)
 

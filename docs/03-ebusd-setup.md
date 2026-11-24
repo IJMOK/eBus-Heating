@@ -161,10 +161,26 @@ This is the message a Vaillant controller sends to the boiler. In ebusd's
 config it is `bai SetMode` (newer configs call it `SetModeOverride`):
 
 ```
-hcmode;flowtempdesired;hwctempdesired;hwcflowtempdesired;ign;disablehc;disablehwctapping;disablehwcload;ign_1;remotecontrolhcpump;releasebackup;releasecooling
+hcmode;flowtempdesired;hwctempdesired;hwcflowtempdesired;setmode1;disablehc;disablehwctapping;disablehwcload;setmode2;remotecontrolhcpump;releasebackup;releasecooling
 ```
 
-- MQTT: publish the value string to `ebusd/bai/SetMode/set`.
+- MQTT: publish the value string to `ebusd/bai/SetMode/set`. The flows here send
+  `auto;<flow>;50;-;-;0;0;0;-;0;0;0`.
+- ⚠️ **`setmode1` and `setmode2` must be `-`, or the burner stays at minimum
+  modulation.** In the stock definitions these two bytes are ignored fields
+  (`ign`/`ign_1`, `IGN:1`), and ebusd sends 0x00 for them. With 0 there, this
+  boiler took the flow target but heated at its minimum 17 % (about 7 kW instead
+  of about 15 kW). Warm-ups took twice as long, while hot-water loads still got
+  full power. A Vaillant controller leaves them at 0xFF, which is what `-` sends
+  once the fields are `UCH`. [`tools/pin-ebusd-config.py`](../tools/pin-ebusd-config.py)
+  makes that change. The background is in ebusd-configuration
+  [#242](https://github.com/john30/ebusd-configuration/issues/242) and
+  [#537](https://github.com/john30/ebusd-configuration/issues/537), and the story
+  here is in [results.md](results.md). To check, watch `ModulationDesired` on a
+  cold start: it should climb well above the minimum, then ease off as the flow
+  reaches the target.
+- The boiler only takes targets **below** its panel setting. The panel knob stays
+  the ceiling.
 - It carries **hot-water fields as well as heating**. On a combi,
   `disablehwctapping` = 1 means **no hot water at the taps**, and
   `hwctempdesired` overrides the panel's hot-water setting. Send the hot-water
@@ -204,7 +220,11 @@ too. So:
 - **When you start writing: pin the definitions and give `SetMode` its own level.**
   [`tools/pin-ebusd-config.py`](../tools/pin-ebusd-config.py) mirrors the definitions
   ebusd loads today (top-level and Vaillant CSVs plus their includes) into a folder and
-  changes one line: the active `SetMode` write moves from `install` to `heating`.
+  makes two changes to `vaillant/08.bai.csv`: the active `SetMode` write moves from
+  `install` to `heating`, and in both SetMode lines the ignored bytes become `setmode1`
+  and `setmode2` (`UCH`) so the flows can send `-` there (see the warning above).
+  Edit these files with a plain text editor and keep LF line endings: a spreadsheet
+  save or CRLF stops ebusd loading them.
 
   ```sh
   python tools/pin-ebusd-config.py ebusd-config        # then copy the folder to the add-on's
@@ -227,7 +247,9 @@ too. So:
     becomes an HA entity. Writes go only to `ebusd/bai/SetMode/set` from the flow.
 
   The definitions no longer update by themselves: re-run the tool, diff and redeploy
-  when you want upstream changes.
+  when you want upstream changes. Never point ebusd back at the online config, or let
+  an add-on reinstall replace the folder, without re-running the tool: the stock
+  `08.bai.csv` brings back the minimum-modulation problem.
 
 ## Alternative: micro-ebusd
 

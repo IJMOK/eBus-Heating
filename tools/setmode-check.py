@@ -8,9 +8,11 @@ boiler's front panel shows its hot-water setting (pass that exact value as --hwc
 someone can run a hot tap when asked.
 
 1. Baseline: reads the boiler's own flow target (FlowTempDesired), checks SetMode is writable.
-2. Send: publishes `auto;FLOW;HWC;-;0;0;0;0;0;0` to <prefix>/<circuit>/SetMode/set every 60 s
-   (both hot-water disable bits 0) and logs target, flow, flame and hot-water demand. It checks
-   ebusd's decoded echo of what went on the bus, and asks you to run a hot tap.
+2. Send: publishes `auto;FLOW;HWC;-;-;0;0;0;-;0;0;0` to <prefix>/<circuit>/SetMode/set every 60 s
+   (setmode1/setmode2 "-", all disable bits 0) and logs target, flow, flame, modulation and
+   hot-water demand. It checks ebusd's decoded echo of what went on the bus, and asks you to run a
+   hot tap. Needs the pinned definitions (tools/pin-ebusd-config.py): the stock SetMode has no
+   setmode1/setmode2 fields and sends 0 there, which holds the burner at minimum modulation.
 3. Revert: stops sending and times how long the boiler takes to go back to its own target.
    That's how long a stopped HA/Node-RED leaves your last flow target in place.
 
@@ -149,14 +151,16 @@ def main():
 
     mq = Mqtt(a.mqtt_host or a.host, a.mqtt_port, a.mqtt_user, os.environ.get("MQTT_PASSWORD"))
     topic = "%s/%s/SetMode" % (a.prefix, a.circuit)
-    payload = "auto;%g;%g;-;0;0;0;0;0;0" % (a.flow, a.hwc)
+    payload = "auto;%g;%g;-;-;0;0;0;-;0;0;0" % (a.flow, a.hwc)
     mq.subscribe(topic)
-    seen = {"target": False, "flame": False, "hwc": False, "echo": None}
+    seen = {"target": False, "flame": False, "hwc": False, "echo": None, "mods": []}
 
     def status(prefix=""):
         target, flow, flame, hwc = one("FlowTempDesired"), one("FlowTemp"), one("Flame"), one("HwcDemand")
-        print("%s %s target %s | flow %s | flame %s | hot water %s" % (time.strftime("%H:%M:%S"), prefix, target, flow, flame, hwc), flush=True)
-        return target, flame, hwc
+        mod = one("ModulationDesired")
+        print("%s %s target %s | flow %s | flame %s | modulation %s | hot water %s"
+              % (time.strftime("%H:%M:%S"), prefix, target, flow, flame, mod, hwc), flush=True)
+        return target, flame, hwc, mod
 
     def check_echo(timeout):
         for t, p in mq.messages(timeout):
@@ -183,10 +187,12 @@ def main():
                 mq.publish(topic + "/set", payload)
                 last_sent, mark = time.time(), "*"
             check_echo(3)
-            target, flame, hwc = status(mark)
+            target, flame, hwc, mod = status(mark)
             seen["target"] |= target == a.flow
             seen["flame"] |= flame == "on" and target == a.flow
             seen["hwc"] |= hwc == "yes"
+            if flame == "on" and target == a.flow and hwc != "yes" and isinstance(mod, (int, float)):
+                seen["mods"].append(mod)
             if seen["target"] and not asked:
                 print(">>> The boiler took %g °C. Run a hot tap for about a minute now." % a.flow)
                 asked = True
@@ -200,7 +206,7 @@ def main():
     t0 = last_sent or time.time()
     reverted = None
     while time.time() - t0 < a.revert_max * 60:
-        target, _, _ = status("  ")
+        target = status("  ")[0]
         if target is not None and target != a.flow:
             reverted = time.time() - t0
             break
@@ -217,6 +223,14 @@ def main():
     print("  boiler took the flow target ............ %s" % yes(seen["target"]))
     print("  burner fired at that target ............ %s" % ("PASS" if seen["flame"] else "not seen (was the heating calling?)"))
     print("  hot water ran during the test .......... %s" % ("PASS" if seen["hwc"] else "not seen (run a hot tap)"))
+    mods = seen["mods"]
+    if not mods:
+        print("  heating modulation at the target ....... not seen")
+    elif max(mods) - min(mods) < 1:
+        print("  heating modulation at the target ....... WARN: stuck at %g %% the whole time. If that is the "
+              "boiler's minimum, setmode1/setmode2 aren't going out as '-' (docs/03-ebusd-setup.md)" % mods[0])
+    else:
+        print("  heating modulation at the target ....... %g-%g %% (it modulates)" % (min(mods), max(mods)))
     if reverted is not None:
         print("  went back to its own target after ...... %.0f min after the last send" % (reverted / 60))
     else:
