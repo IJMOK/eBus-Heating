@@ -111,7 +111,7 @@ When each period starts depends on **optimum start** (`input_boolean.heating_opt
 - **Off** (default): the morning starts a fixed `heating_preheat_minutes` before the alarm;
   the other periods start at their times.
 - **On**: every period starts just early enough to be at its temperature by its time:
-  `(period temperature − room) ÷ warm-up rate + 10 min`, at most `heating_preheat_max` (120 min)
+  `(period temperature − room) ÷ warm-up rate + 10 min`, at most `heating_preheat_max` (180 min)
   early. Already warm means no prestart; a mild day (faster rate) starts later. Once a
   period has started it stays on. Warm-ups run at 60 °C, so the rate stays valid whatever
   stage the curve is at.
@@ -123,7 +123,7 @@ When each period starts depends on **optimum start** (`input_boolean.heating_opt
   board and `heating_next` show when optimum start *would* have begun, so you can compare
   before switching it on.
 
-Helpers: `heating_preheat_minutes` (60), `heating_preheat_max` (120), `heating_alarm_hold_minutes` (60).
+Helpers: `heating_preheat_minutes` (60), `heating_preheat_max` (180), `heating_alarm_hold_minutes` (60).
 Starting values ("Set starting values" button): all period temperatures 19.5 °C; Work evening
 16:00–22:30, Home 09:00–22:30, Out 17:30–22:30; Monday to Friday Work, weekends Home.
 

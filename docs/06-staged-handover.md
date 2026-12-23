@@ -34,8 +34,15 @@ demotes one stage straight away.
 
 - **Raise:** if the day's mean outdoor temperature was below 5 °C, **slope +0.1**;
   otherwise **offset +2 °C**.
-- **Lower:** **offset −1 °C** until it reaches 0, then **slope −0.05**. The floor
-  only comes down through promotions.
+- **Lower:** **offset −1 °C** until it reaches 0, then **slope −0.05**, the slope only
+  if the day's mean outdoor temperature was below 5 °C. A mild day can't show that a
+  flatter curve will hold the house in a cold snap. The floor only comes down through
+  promotions.
+- **Only days that tested the curve lower it:** at least 60 heating minutes with the curve
+  in charge, and the stage floor setting the flow for no more than half of them. The nightly
+  summary shows this (`at floor N/M min`) and the integral's average help (`integral`). An
+  integral that sits at its +5 °C limit means the curve is running about 5 °C hotter than
+  slope and offset say, with nothing left in reserve.
 
 Every decision and its reason goes to `input_text.heating_last_decision` and the
 logbook.
