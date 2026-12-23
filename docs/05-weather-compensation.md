@@ -12,7 +12,10 @@ final = clamp(flow, stage_floor, 60)
 - **slope × (set − outdoor)**: the weather curve. Colder outside means a hotter flow.
 - **offset**: shifts the whole curve.
 - **Kp × err**: a quick nudge for the room error now.
-- **I**: the integral. It adds `Ki × err` every minute and is clamped to ±5 °C.
+- **I**: the integral. It adds `Ki ×` the error beyond the relay's own ±0.2 °C swing every
+  minute, clamped to ±5 °C, and fades out over about 12 hours of heating while the room is
+  within that swing. (Until 23 Dec 2026 it counted the whole error. Heat demand starts at the
+  cold end of the swing, so it wound up to +5 and stayed there with the room on target.)
   It only runs from Stage 1, while there is heat demand and the curve is in
   charge, so it can't wind up during boosts, hot water or overrides.
 - **60 °C** is the boiler's own front-panel setting and the hard ceiling. Nothing
