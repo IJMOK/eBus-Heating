@@ -61,7 +61,7 @@ A boiler has a lowest output. When the radiators can't take that much at a low f
 temperature, the flow overshoots, the burner stops, waits out its anti-cycle time and starts
 again. `minFloor` in the **Heating config** node (40 °C) is the lowest stage floor the review
 will offer, so by default the handover ends at Stage 2, floor 40. Set it to 30 to allow every
-step, if your boiler turns down far enough.
+step, if your boiler turns down far enough. The last step stops at `minFloor` (with 42: 45 → 42).
 
 Here the boiler's minimum is about 7 kW. On mild days (10-12 °C) a 35 °C floor gave 19-32
 burns a day of about 10 minutes; a 40 °C floor on a similar day gave 3, typically 27 minutes.
