@@ -26,8 +26,11 @@ views:
               offset {{ states('input_number.heating_offset') }} °C
 
 
-              Days to promotion: **{{ [7 - states('input_number.heating_good_days') | int(0), 0] | max }}**
-              ({{ states('input_number.heating_good_days') | int(0) }}/7 good days)
+              {% set floor = states('input_number.heating_stage_floor') | int(60) %}
+              {% set stage = states('input_select.heating_stage')[:1] | int(0) %}
+              {% if stage == 3 or (stage == 2 and floor <= 40) %}**Final stage, floor {{ floor }} °C**
+              {% else %}Days to promotion: **{{ [7 - states('input_number.heating_good_days') | int(0), 0] | max }}**
+              ({{ states('input_number.heating_good_days') | int(0) }}/7 good days){% endif %}
 
 
               Last decision: {{ states('input_text.heating_last_decision') }}
